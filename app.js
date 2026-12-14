@@ -1,7 +1,7 @@
 "use strict";
 
 const STYLESHEET_URL = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
-const MERMAID_MODULE_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+const MERMAID_MODULE_URL = "https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs";
 const DOCUMENT_STYLES = `
 .markdown-body {box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 45px;}
 .markdown-body pre, .markdown-body pre code {white-space: pre-wrap; overflow-wrap: anywhere;}
