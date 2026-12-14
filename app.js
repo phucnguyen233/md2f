@@ -1,6 +1,7 @@
 "use strict";
 
 const STYLESHEET_URL = "https://cdn.jsdelivr.net/npm/github-markdown-css@5.8.1/github-markdown-light.min.css";
+const MERMAID_MODULE_URL = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
 const DOCUMENT_STYLES = `
 .markdown-body {box-sizing: border-box; min-width: 200px; max-width: 980px; margin: 0 auto; padding: 45px;}
 .markdown-body pre, .markdown-body pre code {white-space: pre-wrap; overflow-wrap: anywhere;}
@@ -63,7 +64,7 @@ async function loadFile(file) {
   }
 }
 
-function createDocument(file, includeStylesheet) {
+function createDocument(file, includeStylesheet, includeMermaid = false) {
   const doc = document.implementation.createHTMLDocument("");
   doc.documentElement.lang = "en";
   doc.title = file.name.replace(/\.(md|markdown)$/i, "");
@@ -84,6 +85,22 @@ function createDocument(file, includeStylesheet) {
   const style = doc.createElement("style");
   style.textContent = DOCUMENT_STYLES;
   doc.head.append(style);
+  if (includeMermaid) {
+    const script = doc.createElement("script");
+    script.type = "module";
+    script.textContent = `
+import mermaid from "${MERMAID_MODULE_URL}";
+mermaid.initialize({ startOnLoad: false });
+document.querySelectorAll("pre > code.language-mermaid").forEach(code => {
+  const diagram = document.createElement("div");
+  diagram.className = "mermaid";
+  diagram.textContent = code.textContent;
+  code.parentElement.replaceWith(diagram);
+});
+await mermaid.run({ querySelector: ".mermaid" });
+`;
+    doc.head.append(script);
+  }
   doc.body.className = "markdown-body";
   doc.body.innerHTML = file.html;
   return `<!doctype html>\n${doc.documentElement.outerHTML}`;
@@ -128,7 +145,7 @@ dropZone.addEventListener("drop", event => {
 
 htmlButton.addEventListener("click", () => {
   if (!currentFile) return;
-  const blob = new Blob([createDocument(currentFile, true)], { type: "text/html;charset=utf-8" });
+  const blob = new Blob([createDocument(currentFile, true, true)], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
